@@ -12,14 +12,19 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
   web:
     build: .
     ports:
       - "8000:8000"
     depends_on:
       - db
+      - redis
     environment:
-      # Указываем Django, где искать базу данных (хост 'db')
       - DATABASE_URL=postgresql://postgres:postgres@db:5432/netology_diplom
     command: >
       sh -c "python manage.py migrate &&
