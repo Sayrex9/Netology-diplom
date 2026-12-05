@@ -19,7 +19,7 @@ REST API сервис для автоматизации закупок в роз
 - **Django 5.0** + **Django Rest Framework**
 - **PostgreSQL 15** (основная база данных)
 - **Docker** + **Docker Compose** (для запуска проекта одной командой)
-- **Celery** (в планах для фоновых задач)
+- **Celery** + **Redis** (для фоновой отправки писем)
 
 ## Как запустить проект (Docker)
 
@@ -68,6 +68,12 @@ REST API сервис для автоматизации закупок в роз
 * `GET /api/v1/basket` — Просмотр корзины (требуется Token).
 * `POST /api/v1/user/contact` — Создать адрес доставки (требуется Token).
 * `POST /api/v1/order` — Оформить заказ (требуется Token).
+
+## Запуск Celery (для фоновых задач)
+В отдельном терминале выполните:
+   ```bash
+   docker compose exec web celery -A netology_pd_diplom worker --loglevel=info
+   ```
 
 ## Примечание
 Для тестирования отправки писем в `settings.py` настроен вывод в консоль (`EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'`).
