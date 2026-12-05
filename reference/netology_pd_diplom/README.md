@@ -1,68 +1,74 @@
-# Пример API-сервиса для магазина
+# Дипломный проект: Backend-приложение для автоматизации закупок
 
-[Документация по запросам в PostMan](https://documenter.getpostman.com/view/5037826/SVfJUrSc) 
+## Описание проекта
+REST API сервис для автоматизации закупок в розничной сети, разработанный на Django Rest Framework. 
+Взаимодействие с приложением ведется через API-запросы.
 
+## Функционал (Базовая часть)
+- Регистрация и авторизация пользователей (через API, с подтверждением email).
+- Разделение ролей (покупатель/магазин).
+- Импорт товаров из YAML-файла (кастомная management-команда).
+- Просмотр каталога товаров, фильтрация по магазинам и категориям.
+- Работа с корзиной (добавление, удаление, изменение количества).
+- Управление контактами (адреса доставки).
+- Оформление заказов (перевод корзины в статус заказа).
+- Отправка email-уведомлений (подтверждение регистрации, накладная на заказ).
 
+## Стек технологий
+- **Python 3.11**
+- **Django 5.0** + **Django Rest Framework**
+- **PostgreSQL 15** (основная база данных)
+- **Docker** + **Docker Compose** (для запуска проекта одной командой)
+- **Celery** (в планах для фоновых задач)
 
+## Как запустить проект (Docker)
 
-## **Получить исходный код**
+Для запуска проекта вам понадобятся установленные **Docker** и **Docker Desktop**.
 
-    git config --global user.name "YOUR_USERNAME"
-    
-    git config --global user.email "your_email_address@example.com"
-    
-    mkdir ~/my_diplom
-    
-    cd my_diplom
-    
-    git clone git@github.com:A-Iskakov/netology_pd_diplom.git
-    
-    cd netology_pd_diplom
-    
-    sudo pip3 install  --upgrade pip
-    
-    sudo pip3 install -r requirements.txt
-    
-    python3 manage.py makemigrations
-     
-    python3 manage.py migrate
-    
-    python3 manage.py createsuperuser    
-    
- 
-## **Проверить работу модулей**
-    
-    
-    python3 manage.py runserver 0.0.0.0:8000
+1. Клонируйте репозиторий и перейдите в папку с проектом:
+   ```bash
+   git clone <ссылка на ваш репозиторий>
+   cd netology_pd_diplom
+   ```
+2. Убедитесь, что Docker Desktop запущен.
 
+3. Соберите и запустите контейнеры (Django + PostgreSQL):
 
-## **Установить СУБД (опционально)**
+   ```bash
+   docker compose up --build
+   ```
+4. Дождитесь, пока в логах появится `Starting development server at http://0.0.0.0:8000/`.
+База данных PostgreSQL и таблицы создадутся автоматически (миграции применятся при старте).
 
-    sudo nano  /etc/apt/sources.list.d/pgdg.list
-    
-    ----->
-    deb http://apt.postgresql.org/pub/repos/apt/ bionic-pgdg main
-    <<----
-    
-    
-    wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
-    
-    sudo apt-get update
-    
-    sudo apt-get install postgresql-11 postgresql-server-dev-11
-    
-    sudo -u postgres psql postgres
-    
-    create user diplom_user with password 'password';
-    
-    alter role diplom_user set client_encoding to 'utf8';
-    
-    alter role diplom_user set default_transaction_isolation to 'read committed';
-    
-    alter role diplom_user set timezone to 'Europe/Moscow';
-    
-    create database diplom_db owner mploy;
-    alter user mploy createdb;
+5. Перейдите в браузере по адресу: `http://localhost:8000/admin`
+(Для доступа к админке нужно создать суперпользователя, см. ниже).
 
-    
-   
+## Создание администратора (Superuser)
+Если вам нужен доступ в админку Django, выполните в новом терминале:
+
+   ```bash
+   docker compose exec web python manage.py createsuperuser
+   ```
+Введите email и пароль. После этого вы сможете зайти в `/admin`.
+
+## Импорт товаров
+Для загрузки товаров из YAML-файла (он лежит в корне проекта) выполните:
+
+   ```bash
+   docker compose exec web python manage.py    import_products shop1.yaml
+   ```
+## Основные эндпоинты API (v1)
+
+* `POST /api/v1/user/register` — Регистрация.
+* `POST /api/v1/user/login` — Авторизация (возвращает Token).
+* `GET /api/v1/products` — Список товаров.
+* `GET /api/v1/categories` — Список категорий.
+* `GET /api/v1/shops` — Список магазинов.
+* `POST /api/v1/basket` — Добавить товар в корзину (требуется Token).
+* `GET /api/v1/basket` — Просмотр корзины (требуется Token).
+* `POST /api/v1/user/contact` — Создать адрес доставки (требуется Token).
+* `POST /api/v1/order` — Оформить заказ (требуется Token).
+
+## Примечание
+Для тестирования отправки писем в `settings.py` настроен вывод в консоль (`EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'`).
+Все письма, которые должны отправляться клиентам, будут появляться в терминале, где запущен Docker.
